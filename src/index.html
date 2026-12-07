@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEGA Notes</title>
+<style>
+  :root {
+    --bg: #0b0d1a;
+    --card: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.1);
+    --text: #e8eaf6;
+    --muted: #8b90b0;
+    --accent: #7c5cff;
+    --accent2: #22d3ee;
+    --danger: #ff6b8a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top left, #1d1b4a, transparent 50%),
+                radial-gradient(circle at bottom right, #0d3b4a, transparent 50%),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: grid; place-items: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 460px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  h1 {
+    font-size: 1.6rem;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 6px;
+  }
+  p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin: 14px 0 6px; }
+  input, textarea {
+    width: 100%; padding: 12px 14px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text); font: inherit;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(124,92,255,0.2);
+  }
+  textarea { min-height: 160px; resize: vertical; }
+  button {
+    width: 100%; margin-top: 18px; padding: 13px;
+    border: none; border-radius: 12px; cursor: pointer;
+    font: inherit; font-weight: 600; color: #fff;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: transform .15s, opacity .2s;
+  }
+  button:hover { transform: translateY(-1px); }
+  button:active { transform: translateY(0); }
+  button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .hidden { display: none; }
+  .status { margin-top: 14px; font-size: 0.9rem; min-height: 1.2em; }
+  .ok { color: var(--accent2); }
+  .err { color: var(--danger); }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
+    background: rgba(34,211,238,0.12); color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<div class="card" id="loginView">
+  <h1>MEGA Notes</h1>
+  <p class="sub">Login pannu, message-a MEGA cloud-la save pannu.</p>
+  <label for="email">Email</label>
+  <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+  <button id="loginBtn">Login</button>
+  <div class="status" id="loginStatus"></div>
+</div>
+
+<div class="card hidden" id="noteView">
+  <div class="row">
+    <h1>New note</h1>
+    <span class="badge">● Connected</span>
+  </div>
+  <p class="sub">Save aagura file-oda per: MEGA Notes folder.</p>
+  <label for="title">Title</label>
+  <input id="title" placeholder="my-first-note">
+  <label for="content">Message</label>
+  <textarea id="content" placeholder="Inga type pannu..."></textarea>
+  <button id="saveBtn">Save to MEGA</button>
+  <button id="logoutBtn" class="ghost">Logout</button>
+  <div class="status" id="noteStatus"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function show(view) {
+  $('loginView').classList.toggle('hidden', view !== 'login');
+  $('noteView').classList.toggle('hidden', view !== 'note');
+}
+
+$('loginBtn').onclick = async () => {
+  const btn = $('loginBtn');
+  btn.disabled = true; btn.textContent = 'Connecting...';
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: $('email').value, password: $('password').value })
+  });
+  $('password').value = '';
+  btn.disabled = false; btn.textContent = 'Login';
+  if (res.ok) { show('note'); }
+  else { $('loginStatus').className = 'status err'; $('loginStatus').textContent = await res.text(); }
+};
+
+$('saveBtn').onclick = async () => {
+  const res = await fetch('/api/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title: $('title').value || 'note', content: $('content').value })
+  });
+  const s = $('noteStatus');
+  s.className = res.ok ? 'status ok' : 'status err';
+  s.textContent = await res.text();
+  if (res.ok) $('content').value = '';
+};
+
+$('logoutBtn').onclick = async () => {
+  await fetch('/api/logout', { method: 'POST' });
+  show('login');
+};
+</script>
+</body>
+  </html>
