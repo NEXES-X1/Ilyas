@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temp Chat</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f2f4f7; height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 12px 16px; background: #1f2937; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+  #status { font-size: 13px; opacity: .8; }
+  #lobby, #chat { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; max-width: 600px; width: 100%; margin: 0 auto; min-height: 0; }
+  .card { background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  input, button { font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; }
+  button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
+  button.secondary { background: #475569; }
+  button.danger { background: #dc2626; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; min-width: 0; }
+  #code { font-size: 28px; letter-spacing: 6px; font-weight: 700; text-align: center; margin: 8px 0; }
+  #peerInfo { text-align: center; color: #64748b; }
+  #messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 250px; background: #fff; border-radius: 12px; padding: 12px; }
+  .msg { max-width: 75%; padding: 8px 12px; border-radius: 12px; background: #e5e7eb; word-wrap: break-word; white-space: pre-wrap; }
+  .msg.mine { align-self: flex-end; background: #2563eb; color: #fff; }
+  .msg img { max-width: 100%; border-radius: 8px; display: block; }
+  .sys { align-self: center; font-size: 13px; color: #64748b; }
+  #lobbyErr { color: #dc2626; min-height: 1em; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Temp Chat</strong>
+  <span id="status">Connecting...</span>
+</header>
+
+<div id="lobby">
+  <div class="card">
+    <button id="createBtn" style="width:100%">Create room</button>
+  </div>
+  <div class="card">
+    <p style="margin-top:0">Room code type pannunga:</p>
+    <div class="row">
+      <input id="joinCode" inputmode="numeric" maxlength="6" placeholder="6 digit code">
+      <button id="joinBtn">Join</button>
+    </div>
+  </div>
+  <p id="lobbyErr"></p>
+</div>
+
+<div id="chat" class="hidden">
+  <div class="card">
+    <div style="text-align:center">Room code (friend kitta share pannunga)</div>
+    <div id="code">------</div>
+    <div id="peerInfo">Waiting for second user...</div>
+  </div>
+  <div id="messages"></div>
+  <div class="row">
+    <input id="text" placeholder="Message..." maxlength="2000" autocomplete="off">
+    <button id="sendBtn">Send</button>
+  </div>
+  <div class="row">
+    <button id="imageBtn" class="secondary">Send image</button>
+    <button id="deleteBtn" class="danger">Delete chat</button>
+  </div>
+  <input type="file" id="file" accept="image/*" class="hidden">
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+let ws = null;
+let you = null;
+let code = null;
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onopen = () => { $('status').textContent = 'Connected'; };
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onclose = () => {
+    $('status').textContent = 'Reconnecting...';
+    resetUI(code ? 'Connection lost, room closed' : '');
+    setTimeout(connect, 2000);
+  };
+}
+
+function send(obj) {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+  else $('lobbyErr').textContent = 'Not connected yet';
+}
+
+function handle(m) {
+  switch (m.type) {
+    case 'room':
+      enterRoom(m.code, m.you, [], 'Waiting for second user...');
+      break;
+    case 'joined':
+      enterRoom(m.code, m.you, m.history, 'Connected');
+      break;
+    case 'message':
+      addMsg(m);
+      break;
+    case 'peer_joined':
+      $('peerInfo').textContent = 'Connected';
+      showSys('Friend joined');
+      break;
+    case 'peer_left':
+      $('peerInfo').textContent = 'Friend left';
+      showSys('Friend left the chat');
+      break;
+    case 'deleted':
+      resetUI('Chat deleted');
+      break;
+    case 'error':
+      if (code) showSys(m.msg);
+      else $('lobbyErr').textContent = m.msg;
+      break;
+  }
+}
+
+function enterRoom(roomCode, myId, history, peerText) {
+  code = roomCode;
+  you = myId;
+  $('code').textContent = roomCode;
+  $('peerInfo').textContent = peerText;
+  $('messages').innerHTML = '';
+  $('lobbyErr').textContent = '';
+  history.forEach(addMsg);
+  $('lobby').classList.add('hidden');
+  $('chat').classList.remove('hidden');
+}
+
+function resetUI(msg) {
+  code = null;
+  you = null;
+  $('messages').innerHTML = '';
+  $('chat').classList.add('hidden');
+  $('lobby').classList.remove('hidden');
+  $('lobbyErr').textContent = msg || '';
+}
+
+function showSys(text) {
+  const d = document.createElement('div');
+  d.className = 'sys';
+  d.textContent = text;
+  $('messages').appendChild(d);
+  $('messages').scrollTop = $('messages').scrollHeight;
+}
+
+function addMsg(m) {
+  const d = document.createElement('div');
+  d.className = 'msg' + (m.from === you ? ' mine' : '');
+  if (m.kind === 'image') {
+    const img = document.createElement('img');
+    img.src = m.content;
+    d.appendChild(img);
+  } else {
+    d.textContent = m.content;
+  }
+  $('messages').appendChild(d);
+  $('messages').scrollTop = $('messages').scrollHeight;
+}
+
+$('createBtn').onclick = () => { $('lobbyErr').textContent = ''; send({ type: 'create' }); };
+
+$('joinBtn').onclick = () => {
+  const c = $('joinCode').value.trim();
+  if (!/^\d{6}$/.test(c)) { $('lobbyErr').textContent = '6 digit code podunga'; return; }
+  $('lobbyErr').textContent = '';
+  send({ type: 'join', code: c });
+};
+
+$('sendBtn').onclick = () => {
+  const t = $('text').value.trim();
+  if (!t) return;
+  send({ type: 'text', text: t });
+  $('text').value = '';
+};
+$('text').addEventListener('keydown', e => { if (e.key === 'Enter') $('sendBtn').click(); });
+
+$('imageBtn').onclick = () => $('file').click();
+$('file').onchange = () => {
+  const f = $('file').files[0];
+  $('file').value = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { showSys('Image file mattum select pannunga'); return; }
+  if (f.size > MAX_IMAGE_BYTES) { showSys('Image 2 MB ku kammiya irukanum'); return; }
+  const reader = new FileReader();
+  reader.onload = () => send({ type: 'image', data: reader.result });
+  reader.readAsDataURL(f);
+};
+
+$('deleteBtn').onclick = () => {
+  if (confirm('Chat ah delete pannalama? Rendu pakkamum messages poidum.')) {
+    send({ type: 'delete' });
+  }
+};
+
+connect();
+</script>
+</body>
+</html>
