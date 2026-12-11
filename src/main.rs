@@ -18,7 +18,7 @@ fn main() -> std::io::Result<()> {
         let mut request = [0_u8; 2048];
         let _ = stream.read(&mut request);
 
-        let body = r#"<!doctype html>
+        let body = r###"<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -42,7 +42,7 @@ fn main() -> std::io::Result<()> {
   <p>Your Render service is serving this page from a native Rust HTTP server. This is a lightweight starter app with no external crate dependencies.</p>
   <div class="meta"><span>⚙ Rust</span><span>☁ Render</span><span>🔒 HTTPS at edge</span></div>
   <footer>ILYAS WEB · Powered by Rust</footer>
-</main></body></html>"#;
+</main></body></html>"###;
 
         let response = format!(
             "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n\r\n{}",
