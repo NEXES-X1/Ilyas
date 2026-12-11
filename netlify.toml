@@ -1,0 +1,18 @@
+[build]
+  command = "cat nexmsg-source.b64.* | base64 -d > /tmp/nexmsg-source.tar.gz && tar -xzf /tmp/nexmsg-source.tar.gz -C ."
+  publish = "nexmsg-project/frontend"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://nexmsg-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Cache-Control = "public, max-age=300"
+
+[[headers]]
+  for = "/v1/*"
+  [headers.values]
+    Cache-Control = "no-store"
