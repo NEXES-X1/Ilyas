@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: nexmsg-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.nexmsg
+    dockerContext: .
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nexes-database
+          property: connectionString
+      - key: APP_ORIGINS
+        value: https://nexmsg-web.onrender.com
+      - key: SESSION_TTL_HOURS
+        value: "168"
+databases:
+  - name: nexes-database
+    databaseName: nexes_database
+    user: nexes_database_user
+    plan: free
+    region: singapore
+    postgresMajorVersion: 18
+    ipAllowList: []
