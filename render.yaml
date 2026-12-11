@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: render-keepalive
+    runtime: rust
+    plan: free
+    region: singapore
+    rootDir: render-keepalive
+    buildCommand: cargo build --release
+    startCommand: cargo run --release
+    healthCheckPath: /health
+    autoDeploy: true
