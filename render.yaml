@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: render-rust-bench
-    runtime: rust
-    plan: free
-    buildCommand: cargo build --release
-    startCommand: ./target/release/render-rust-bench
-    healthCheckPath: /api/health
