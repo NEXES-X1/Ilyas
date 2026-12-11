@@ -1,13 +1,10 @@
 [package]
-name = "mega-notes"
-version = "0.1.0"
+name = "render-rust-bench"
+version = "1.0.0"
 edition = "2021"
 
 [dependencies]
-axum = { version = "0.7", features = ["macros"] }
-tokio = { version = "1", features = ["full"] }
+actix-web = "4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-uuid = { version = "1", features = ["v4"] }
-# MEGA client: check docs.rs for latest version & API
-mega = "0.x"
+sysinfo = "0.30"
