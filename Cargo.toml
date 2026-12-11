@@ -1,0 +1,10 @@
+[package]
+name = "ilyas-render-web"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "ilyas-render-web"
+path = "src/main.rs"
+
+[dependencies]
