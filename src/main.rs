@@ -45,8 +45,9 @@ async fn create(State(s): State<AppState>) -> impl IntoResponse {
 }
 async fn join(State(s): State<AppState>, Path(c): Path<String>, Json(_b): Json<JoinBody>) -> impl IntoResponse {
     let c = c.to_ascii_uppercase(); let mut rooms = s.rooms.write().await;
+    let expired = rooms.get(&c).map(|r| now().saturating_sub(r.touched) >= TTL).unwrap_or(false);
+    if expired { rooms.remove(&c); return err(StatusCode::NOT_FOUND, "Room expired").into_response(); }
     let room = match rooms.get_mut(&c) { Some(r) => r, None => return err(StatusCode::NOT_FOUND, "Room not found or expired").into_response() };
-    if now().saturating_sub(room.touched) >= TTL { rooms.remove(&c); return err(StatusCode::NOT_FOUND, "Room expired").into_response(); }
     if room.members.len() >= MAX_MEMBERS { return err(StatusCode::CONFLICT, "Room is full").into_response(); }
     let member = Uuid::new_v4().to_string(); room.members.insert(member.clone()); room.touched = now();
     Json(Joined { member_id: member }).into_response()
