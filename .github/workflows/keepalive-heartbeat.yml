@@ -1,0 +1,49 @@
+name: Render KeepAlive Heartbeat
+
+on:
+  schedule:
+    # Run every 5 minutes, offset from the top of the hour to reduce queue delays.
+    - cron: "2-59/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/keepalive-heartbeat.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-keepalive-heartbeat
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    name: Ping Ilyas Render service
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TARGET_URL: https://ilyas-odu7.onrender.com/
+    steps:
+      - name: Send a lightweight HTTP request
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Pinging the configured Render service..."
+          status_code="$(curl \
+            --silent --show-error --location --fail \
+            --connect-timeout 15 \
+            --max-time 75 \
+            --retry 2 \
+            --retry-all-errors \
+            --retry-delay 5 \
+            --output /dev/null \
+            --write-out '%{http_code}' \
+            "$TARGET_URL")"
+          if [[ "$status_code" -lt 200 || "$status_code" -ge 400 ]]; then
+            echo "Unexpected HTTP status: $status_code"
+            exit 1
+          fi
+          echo "Heartbeat succeeded. HTTP $status_code"
+          echo "Target: $TARGET_URL"
