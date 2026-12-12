@@ -7,8 +7,8 @@ A lightweight temporary two-person chat app built with Rust, Axum, Tokio, and a 
 - Five-digit numeric room codes.
 - Exactly two people per room: the creator and one invited participant.
 - Fast, non-overlapping message polling (about once per second).
-- Up to 300 retained messages per room and 2,000 characters per message.
-- Per-IP limits on room creation and join attempts, plus per-member message rate limiting.
+- Up to 200 retained messages per room, a 2,000-character message limit, and a cap of 200 active rooms.
+- Per-IP limits on room creation and join attempts, per-member message rate limiting, and bounded rate-limit storage.
 - Message sender identity is taken from the server-issued member token, not from message text submitted by the browser.
 - Either participant can close the room for everyone. Closing removes the room, member records, and messages from server memory.
 - Rooms automatically expire after one hour without activity.
