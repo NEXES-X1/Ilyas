@@ -358,7 +358,7 @@ async fn main() {
     let address: SocketAddr = format!("0.0.0.0:{port}").parse().expect("PORT must be a valid number");
     let listener = tokio::net::TcpListener::bind(address).await.expect("Failed to bind HTTP listener");
     println!("Ilyas TempChat listening on {address}");
-    axum::serve(listener.into_make_service_with_connect_info::<SocketAddr>(), app)
+    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
         .await
         .expect("HTTP server failed");
 }
