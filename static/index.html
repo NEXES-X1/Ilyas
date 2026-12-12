@@ -89,6 +89,43 @@ button{touch-action:manipulation}
  body{padding:12px}.topbar{margin-bottom:12px}.home{grid-template-columns:1fr;min-height:0}.hero{padding:34px 27px 24px}.hero h1{font-size:48px;letter-spacing:-2.7px;margin:19px 0 13px}.hero p{font-size:13px}.feature-row{margin-top:19px}.actions{padding:16px 18px 20px;border-left:0;border-top:1px solid #fff}.action-card{padding:19px}.chat{height:calc(100dvh - 82px);min-height:470px}.chat-head{padding:12px}.messages{padding:18px 13px}.msg{max-width:88%}.composer{padding:10px 11px 12px}.notice{padding:0 12px 10px}.pill{font-size:9px}.topmeta .pill:last-child{display:none}
 }
 @media(max-width:390px){body{padding:9px}.brand{font-size:17px}.mark{width:37px;height:37px}.hero h1{font-size:43px}.join-row{gap:6px}.join-row .btn{padding:0 13px}.room-info small{font-size:9px}.room-mark{width:36px;height:36px}.room-code{font-size:12px;letter-spacing:2px;padding:0 9px}}
+
+/* Stable viewport layout and cross-browser diagnostics */
+html{height:100%;height:-webkit-fill-available}
+body{min-height:100vh;min-height:-webkit-fill-available}
+.chat{min-height:0}
+.messages{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-anchor:none}
+.composer{flex:0 0 auto}
+body.chat-active{height:var(--app-height,100dvh);min-height:0;overflow:hidden;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+body.chat-active .shell{height:100%;min-height:0;display:flex;flex-direction:column}
+body.chat-active .topbar{flex:0 0 auto}
+body.chat-active .chat{height:auto;flex:1 1 auto;min-height:0}
+body.chat-active .footer-note{display:none}
+body.chat-active .messages{flex:1 1 0%;min-height:0}
+.monitor-tab{position:fixed;z-index:20;right:0;top:48%;transform:translateY(-50%);border:1px solid #d8e6fb;border-right:0;border-radius:13px 0 0 13px;background:#fff;color:#285fc5;padding:12px 9px;box-shadow:0 6px 24px #173b701c;font-size:11px;font-weight:900;writing-mode:vertical-rl;letter-spacing:.6px;cursor:pointer;touch-action:manipulation}
+.monitor-back{position:fixed;inset:0;z-index:30;background:#10213d55;display:flex;justify-content:flex-end;align-items:stretch}
+.monitor-panel{width:min(390px,92vw);height:100%;overflow:auto;background:#f7faff;border-left:1px solid #fff;box-shadow:-20px 0 60px #10213d25;padding:20px 17px max(20px,env(safe-area-inset-bottom))}
+.monitor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.monitor-head h2{font-size:18px;margin:0;letter-spacing:-.5px}
+.monitor-close{width:36px;height:36px;border:1px solid #e0e9f6;border-radius:11px;background:#fff;color:#526987;font-size:20px}
+.monitor-sub{margin:0 0 16px;color:#7c8da5;font-size:11px;line-height:1.6}
+.monitor-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.metric{padding:13px;border:1px solid #e3ebf7;border-radius:14px;background:#fff;min-width:0}
+.metric span{display:block;color:#8392a8;font-size:10px;margin-bottom:7px}
+.metric strong{display:block;color:#1c3d6b;font-size:15px;overflow-wrap:anywhere}
+.metric small{display:block;color:#94a2b5;font-size:9px;margin-top:5px;line-height:1.4}
+.monitor-section{margin:18px 0 9px;color:#45658f;font-size:10px;font-weight:900;letter-spacing:1px}
+.monitor-foot{margin-top:15px;color:#8997aa;font-size:10px;line-height:1.6}
+@media(max-width:760px){
+ body.chat-active{padding: max(7px,env(safe-area-inset-top)) 8px max(7px,env(safe-area-inset-bottom))}
+ body.chat-active .topbar{margin:0 3px 8px}
+ body.chat-active .chat-head{padding:10px}
+ body.chat-active .messages{padding:14px 11px}
+ body.chat-active .composer{padding:8px 9px max(9px,env(safe-area-inset-bottom))}
+ body.chat-active .notice{padding:0 8px 7px}
+ .monitor-tab{top:auto;bottom:28%;transform:none;padding:11px 8px}
+}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -158,6 +195,8 @@ button{touch-action:manipulation}
   <p class="footer-note">Messages stay in server memory only. Rooms expire after 1 hour without activity, or immediately when either person closes the room. Do not share passwords or sensitive information.</p>
 </main>
 
+<button id="monitor-open" class="monitor-tab" type="button" aria-label="Open system monitor">▥ SYSTEM</button>
+<div id="monitor" class="monitor-back hidden" aria-hidden="true"><section class="monitor-panel" role="dialog" aria-modal="true" aria-labelledby="monitor-title"><div class="monitor-head"><h2 id="monitor-title">System Monitor</h2><button id="monitor-close" class="monitor-close" type="button" aria-label="Close monitor">×</button></div><p class="monitor-sub">Live diagnostics for this browser tab. Open this panel only when you want to inspect activity.</p><div class="monitor-section">SESSION</div><div class="monitor-grid"><div class="metric"><span>Page uptime</span><strong id="m-uptime">0s</strong><small>Since this page was opened</small></div><div class="metric"><span>App state</span><strong id="m-state">Home</strong><small id="m-room">No active room</small></div><div class="metric"><span>Requests sent</span><strong id="m-requests">0</strong><small>Since page load</small></div><div class="metric"><span>Messages received</span><strong id="m-received">0</strong><small>Visible incoming messages</small></div></div><div class="monitor-section">DEVICE & BROWSER</div><div class="monitor-grid"><div class="metric"><span>CPU cores</span><strong id="m-cores">Checking…</strong><small>Logical processor count, if exposed</small></div><div class="metric"><span>JS memory</span><strong id="m-memory">Not exposed</strong><small>Browser-reported heap, not total RAM</small></div><div class="metric"><span>Network</span><strong id="m-network">Checking…</strong><small id="m-online">Connection status</small></div><div class="metric"><span>Screen</span><strong id="m-screen">Checking…</strong><small>Viewport dimensions</small></div></div><div class="monitor-section">BROWSER STORAGE</div><div class="monitor-grid"><div class="metric"><span>Origin storage used</span><strong id="m-storage">Not exposed</strong><small id="m-storage-detail">Browser quota estimate when supported</small></div><div class="metric"><span>Storage quota</span><strong id="m-quota">Not exposed</strong><small>Quota available to this website origin</small></div></div><p class="monitor-foot">Browser security rules do not expose exact device CPU usage or total phone storage to websites. Unsupported values are shown honestly. Storage numbers refer only to this website’s browser-origin storage, not all files on your phone.</p></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="modal" class="modal-back hidden">
   <div class="modal">
@@ -175,8 +214,9 @@ button{touch-action:manipulation}
 (()=>{
 'use strict';
 const $=selector=>document.querySelector(selector);
-const S={code:null,member:null,last:0,pollTimer:null,polling:false};
-let toastTimer=null;
+const S={code:null,member:null,last:0,pollTimer:null,polling:false,requests:0,received:0};
+const pageStarted=Date.now();
+let toastTimer=null,monitorTimer=null;
 
 function toast(message){
   $('#toast').textContent=message;
@@ -186,6 +226,7 @@ function toast(message){
 }
 
 async function api(url,options={}){
+  S.requests++;
   const response=await fetch(url,{
     ...options,
     cache:'no-store',
@@ -228,6 +269,7 @@ function askName(){
 }
 
 function enterRoom(code,member){
+  document.body.classList.add('chat-active');
   S.code=code;
   S.member=member;
   S.last=0;
@@ -299,6 +341,7 @@ function addMessage(message){
 
 function clearLocalRoom(){
   clearTimeout(S.pollTimer);
+  document.body.classList.remove('chat-active');
   S.code=null;
   S.member=null;
   S.last=0;
@@ -321,6 +364,7 @@ async function poll(){
       headers:{'X-Member-Id':S.member}
     });
     for(const message of result.messages){
+      if(message.member_id!==S.member)S.received++;
       addMessage(message);
       S.last=Math.max(S.last,message.id);
     }
@@ -385,6 +429,69 @@ async function closeRoom(){
     toast('Room closed. Its chat data has been deleted.');
   }catch(error){toast(error.message);}
 }
+
+
+function formatBytes(value){
+  if(!Number.isFinite(value)||value<0)return 'Not exposed';
+  const units=['B','KB','MB','GB','TB'];let n=value,i=0;
+  while(n>=1024&&i<units.length-1){n/=1024;i++;}
+  return (i===0?Math.round(n):n.toFixed(1))+' '+units[i];
+}
+function formatDuration(ms){
+  const sec=Math.floor(ms/1000),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  return h? h+'h '+m+'m '+s+'s' : m?m+'m '+s+'s':s+'s';
+}
+async function updateMonitor(){
+  $('#m-uptime').textContent=formatDuration(Date.now()-pageStarted);
+  $('#m-state').textContent=S.code?'In room':'Home';
+  $('#m-room').textContent=S.code?'Room '+S.code:'No active room';
+  $('#m-requests').textContent=String(S.requests);
+  $('#m-received').textContent=String(S.received);
+  $('#m-cores').textContent=navigator.hardwareConcurrency?String(navigator.hardwareConcurrency):'Not exposed';
+  const memory=performance&&performance.memory;
+  $('#m-memory').textContent=memory?formatBytes(memory.usedJSHeapSize)+' / '+formatBytes(memory.jsHeapSizeLimit):'Not exposed';
+  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  $('#m-network').textContent=connection?(connection.effectiveType||'Available'):'Not exposed';
+  $('#m-online').textContent=(navigator.onLine?'Online':'Offline')+(connection&&connection.downlink?' · '+connection.downlink+' Mbps':'');
+  $('#m-screen').textContent=window.innerWidth+' × '+window.innerHeight;
+  if(navigator.storage&&navigator.storage.estimate){
+    try{
+      const estimate=await navigator.storage.estimate();
+      $('#m-storage').textContent=formatBytes(estimate.usage);
+      $('#m-quota').textContent=formatBytes(estimate.quota);
+      $('#m-storage-detail').textContent='Estimated website data usage';
+    }catch{
+      $('#m-storage').textContent='Not available';
+      $('#m-quota').textContent='Not available';
+    }
+  }else{
+    $('#m-storage').textContent='Not supported';
+    $('#m-quota').textContent='Not supported';
+  }
+}
+function openMonitor(){
+  $('#monitor').classList.remove('hidden');
+  $('#monitor').setAttribute('aria-hidden','false');
+  updateMonitor();
+  clearInterval(monitorTimer);
+  monitorTimer=setInterval(updateMonitor,2000);
+}
+function closeMonitor(){
+  $('#monitor').classList.add('hidden');
+  $('#monitor').setAttribute('aria-hidden','true');
+  clearInterval(monitorTimer);
+}
+$('#monitor-open').addEventListener('click',openMonitor);
+$('#monitor-close').addEventListener('click',closeMonitor);
+$('#monitor').addEventListener('click',event=>{if(event.target===$('#monitor'))closeMonitor();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMonitor();});
+function setAppHeight(){
+  const height=window.visualViewport?window.visualViewport.height:window.innerHeight;
+  document.documentElement.style.setProperty('--app-height',height+'px');
+}
+setAppHeight();
+window.addEventListener('resize',setAppHeight,{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',setAppHeight,{passive:true});
 
 $('#create').addEventListener('click',createRoom);
 $('#join').addEventListener('click',joinRoom);
