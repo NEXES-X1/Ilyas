@@ -1,26 +1,412 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f8ff"><title>TempChat | Temporary rooms</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f8ff">
+<meta name="description" content="A fast, temporary two-person chat room. No account required.">
+<title>Ilyas Chat | Temporary rooms</title>
 <style>
-:root{--ink:#172943;--muted:#7c8aa0;--blue:#2866df;--line:#e5edf8}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;display:grid;place-items:center;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 10% 8%,#dceaff,transparent 38%),radial-gradient(ellipse at 90% 85%,#e4edff,transparent 36%),linear-gradient(135deg,#f8fbff,#edf4ff)}button,input,textarea{font:inherit}.shell{width:min(960px,100%)}.top{display:flex;justify-content:space-between;align-items:center;margin:0 4px 16px}.brand{font-weight:850;font-size:20px;letter-spacing:-.5px;display:flex;gap:10px;align-items:center}.logo{width:39px;height:39px;border-radius:14px;background:linear-gradient(145deg,#68a4ff,#2458db);color:white;display:grid;place-items:center;box-shadow:0 8px 20px #4b83e94d}.tag{font-size:11px;color:#59708f;background:#ffffffa8;border:1px solid white;padding:8px 12px;border-radius:99px}.panel{background:#ffffffc9;border:1px solid #ffffffed;border-radius:27px;box-shadow:0 24px 70px #315b961f;backdrop-filter:blur(22px);overflow:hidden}.welcome{display:grid;grid-template-columns:1.05fr .95fr;min-height:560px}.intro{padding:58px 48px;display:flex;flex-direction:column;justify-content:center}.pill{background:#eaf2ff;color:#2865d9;border:1px solid #dce9ff;border-radius:99px;padding:8px 12px;font-size:11px;font-weight:800;width:max-content}.intro h1{font-size:clamp(40px,5vw,58px);line-height:1.04;letter-spacing:-2.8px;margin:22px 0 15px}.intro h1 span{color:#3474e9}.intro p{font-size:14px;line-height:1.8;color:var(--muted);max-width:390px}.features{display:flex;flex-wrap:wrap;gap:16px;margin-top:28px;color:#61728b;font-size:11px}.actions{padding:38px;background:linear-gradient(145deg,#f4f8ffbd,#e9f1ffb8);border-left:1px solid white;display:flex;flex-direction:column;justify-content:center;gap:14px}.card{background:#ffffffd9;border:1px solid white;border-radius:20px;padding:22px;box-shadow:0 12px 32px #3c6eac0c}.card h2{font-size:16px;margin:0 0 6px}.card p{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 16px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:750;font-size:12px;cursor:pointer}.primary{color:white;background:linear-gradient(120deg,#4389f5,#245bd8);box-shadow:0 8px 18px #3474e93b}.soft{color:#285fc4;background:#edf4ff;border:1px solid #e0ebff}.wide{width:100%}.field{width:100%;height:46px;border:1px solid #dfe8f5;border-radius:12px;padding:0 13px;background:#fbfdff;outline:none}.field:focus,textarea:focus{border-color:#76a6fa;box-shadow:0 0 0 4px #3b82f617}.joinrow{display:flex;gap:8px}.joinrow input{text-transform:uppercase;letter-spacing:2px;font-weight:800;min-width:0}.or{display:flex;gap:12px;align-items:center;color:#9aa7b9;font-size:10px;font-weight:800}.or:before,.or:after{content:"";height:1px;background:#e5ecf7;flex:1}.note{text-align:center;font-size:10px!important;margin:9px 0 0!important}.chat{height:min(740px,calc(100dvh - 64px));min-height:490px;display:flex;flex-direction:column}.chathead{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:#ffffffb5}.roomtitle{display:flex;align-items:center;gap:11px}.roomicon{width:40px;height:40px;border-radius:14px;background:#eaf2ff;color:#3375e8;display:grid;place-items:center}.roomtitle strong{font-size:13px}.roomtitle small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.headright{display:flex;gap:8px}.roomcode{border:1px dashed #9db9e8;background:#f3f7ff;color:#275fc2;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:850;letter-spacing:2px;cursor:pointer}.iconbtn{border:1px solid var(--line);background:white;color:#64748b;border-radius:10px;width:37px;cursor:pointer}.messages{flex:1;overflow:auto;padding:22px clamp(15px,4vw,40px);display:flex;flex-direction:column;gap:13px}.empty{margin:auto;text-align:center;color:#8a98ad;font-size:12px;line-height:1.8}.msg{max-width:min(78%,550px);display:flex;flex-direction:column;gap:5px;align-self:flex-start}.msg.mine{align-self:flex-end}.byline,.time{font-size:10px;color:#8997aa;padding:0 7px}.mine .byline,.mine .time{text-align:right}.bubbletext{padding:12px 15px;border-radius:16px 16px 16px 5px;background:white;border:1px solid #e9eff8;box-shadow:0 5px 14px #375d9009;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.mine .bubbletext{background:linear-gradient(135deg,#4388f5,#2863df);border:0;color:white;border-radius:16px 16px 5px 16px}..copymsg{align-self:flex-start;border:1px solid #dfe8f5;background:#ffffffd9;color:#55708f;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:750;cursor:pointer;touch-action:manipulation}.copymsg:active{background:#eaf2ff;color:#245bd8}.copymsg:focus-visible{outline:3px solid #8bb5ff;outline-offset:2px}.composer{padding:14px 18px 17px;border-top:1px solid var(--line);background:#ffffffb5}.composebox{display:flex;align-items:flex-end;gap:9px;padding:6px 7px 6px 14px;border:1px solid #dfe8f5;background:white;border-radius:16px}.composebox textarea{resize:none;border:0;outline:0;box-shadow:none!important;flex:1;min-height:40px;max-height:115px;padding:10px 0;font-size:13px;color:var(--ink);background:transparent}.send{width:41px;height:41px;border:0;border-radius:12px;background:linear-gradient(135deg,#4b91fa,#245bd8);color:white;cursor:pointer}.composefoot{display:flex;justify-content:space-between;color:#9aa7b8;font-size:10px;padding:8px 4px 0}.hidden{display:none!important}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,15px);opacity:0;background:#152642;color:white;padding:12px 17px;border-radius:12px;font-size:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.modalback{position:fixed;inset:0;background:#14233d66;display:grid;place-items:center;padding:20px;z-index:3;backdrop-filter:blur(6px)}.modal{width:min(100%,380px);background:white;border-radius:21px;padding:24px;box-shadow:0 25px 80px #132b4b40}.modal h3{margin:0 0 8px}.modal p{color:var(--muted);font-size:12px;line-height:1.6}.modalbuttons{display:flex;gap:9px;margin-top:16px}.modalbuttons>*{flex:1}
-@media(max-width:700px){.copymsg{padding:7px 11px;font-size:11px;min-height:32px}body{padding:12px}.welcome{grid-template-columns:1fr}.intro{padding:32px 25px 20px}.intro h1{font-size:43px}.actions{padding:14px 17px 20px;border-left:0;border-top:1px solid white}.card{padding:18px}.features{margin-top:18px}.chat{height:calc(100dvh - 76px);min-height:450px}.chathead{padding:12px}.msg{max-width:88%}.composer{padding:11px}.tag{font-size:9px}}
-</style></head><body><main class="shell">
-<div class="top"><div class="brand"><div class="logo">✧</div>TempChat</div><div class="tag">No account · No permanent history</div></div>
-<section id="welcome" class="panel welcome"><div class="intro"><div class="pill">● LIGHTWEIGHT. TEMPORARY. SIMPLE.</div><h1>Talk now.<br><span>Vanish later.</span></h1><p>Create a temporary room, share its short code, and chat together. No sign-up, no clutter, just a conversation that doesn't stick around.</p><div class="features"><span>⌁ Room-code access</span><span>◷ 1-hour idle expiry</span><span>✧ Memory-only</span></div></div>
-<div class="actions"><div class="card"><h2>Create a new room</h2><p>Start a fresh temporary chat and invite people with a room code.</p><button id="create" class="btn primary wide">＋ &nbsp; Create room</button></div><div class="or">OR JOIN A ROOM</div><div class="card"><h2>Join with a code</h2><p>Enter the 6-character room code to join the conversation.</p><div class="joinrow"><input id="code" class="field" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="join" class="btn soft">Join</button></div><p class="note">Ask the room creator to share their code.</p></div></div></section>
-<section id="chat" class="panel chat hidden"><header class="chathead"><div class="roomtitle"><div class="roomicon">✧</div><div><strong>Temporary room</strong><small>Connected · temporary messages</small></div></div><div class="headright"><button id="copy" class="roomcode">------ ⧉</button><button id="leave" class="iconbtn" title="Leave / close">↗</button></div></header><div id="messages" class="messages"><div class="empty">✧<br><b>Your room is ready.</b><br>Send the first message.</div></div><footer class="composer"><div class="composebox"><textarea id="text" rows="1" maxlength="4000" placeholder="Write a message…"></textarea><button id="send" class="send">➤</button></div><div class="composefoot"><span>Enter to send · Shift + Enter for a new line</span><span id="count">0 / 4000</span></div></footer></section></main>
-<div id="toast" class="toast"></div><div id="modal" class="modalback hidden"><div class="modal"><h3>Choose your chat name</h3><p>This name is visible to everyone in the room. No account is created.</p><input id="name" class="field" maxlength="24" placeholder="Your name"><div class="modalbuttons"><button id="cancel" class="btn soft">Cancel</button><button id="confirm" class="btn primary">Continue</button></div></div></div>
+:root{color-scheme:light;--ink:#10213d;--muted:#71819b;--blue:#2868e8;--line:#e5edf8;--glass:rgba(255,255,255,.76);--shadow:0 28px 90px rgba(34,76,137,.13)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 12% 10%,#dceaff 0,transparent 34%),radial-gradient(ellipse at 88% 88%,#e2ebff 0,transparent 34%),linear-gradient(135deg,#f9fbff,#eef4ff);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit}
+button{touch-action:manipulation}
+.shell{width:min(1040px,100%)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 4px 18px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.6px;font-size:19px}
+.mark{display:grid;place-items:center;width:42px;height:42px;color:#fff;border-radius:15px;background:linear-gradient(145deg,#73b0ff,#2459d7);box-shadow:0 9px 22px #3c75dc45;font-size:21px}
+.topmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #fff;background:#ffffffa6;color:#58708f;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:800;letter-spacing:.45px}
+.dot{width:7px;height:7px;border-radius:50%;background:#26b77a;box-shadow:0 0 0 4px #26b77a18}
+.surface{position:relative;overflow:hidden;border:1px solid #ffffffed;border-radius:30px;background:var(--glass);backdrop-filter:blur(24px);box-shadow:var(--shadow)}
+.surface:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:#fff}
+.home{display:grid;grid-template-columns:1.04fr .96fr;min-height:590px}
+.hero{position:relative;padding:64px 54px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{width:max-content;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #dce9ff;background:#edf4ff;border-radius:999px;color:#2c68d8;font-size:10px;font-weight:850;letter-spacing:1px}
+.hero h1{font-size:clamp(45px,6vw,68px);line-height:.99;letter-spacing:-3.7px;margin:24px 0 18px;font-weight:850}
+.hero h1 span{color:#3679ed}
+.hero p{max-width:405px;color:var(--muted);font-size:14px;line-height:1.85;margin:0}
+.feature-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.feature{font-size:10px;color:#647895;background:#ffffffa6;border:1px solid #fff;padding:9px 11px;border-radius:999px}
+.actions{padding:42px;background:linear-gradient(145deg,#f4f8ffdc,#e7f0ffdc);border-left:1px solid #fff;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.action-card{padding:25px;background:#ffffffd9;border:1px solid #fff;border-radius:22px;box-shadow:0 12px 34px #35649c0d}
+.action-card h2{margin:0 0 7px;font-size:17px;letter-spacing:-.35px}
+.action-card p{margin:0 0 18px;color:var(--muted);font-size:11px;line-height:1.65}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:47px;padding:0 18px;border:0;border-radius:13px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .16s,box-shadow .16s,opacity .16s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.primary{color:#fff;background:linear-gradient(120deg,#4d94ff,#245bd7);box-shadow:0 9px 22px #3474e943}
+.primary:hover{box-shadow:0 12px 26px #3474e95c}
+.secondary{color:#285fc5;background:#edf4ff;border:1px solid #dfebff}
+.full{width:100%}
+.or{display:flex;align-items:center;gap:12px;color:#98a7bc;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.or:before,.or:after{content:"";height:1px;background:#dce6f4;flex:1}
+.join-row{display:flex;gap:9px}
+.field{width:100%;min-width:0;height:48px;padding:0 14px;border:1px solid #dfe8f5;border-radius:13px;background:#fbfdff;color:var(--ink);outline:none;font-size:13px}
+.field:focus,textarea:focus{border-color:#77a8fb;box-shadow:0 0 0 4px #3b82f617}
+.code-input{text-align:center;font-size:17px;font-weight:900;letter-spacing:5px}
+.hint{margin:10px 0 0!important;text-align:center;font-size:10px!important}
+.footer-note{max-width:430px;margin:18px auto 0;text-align:center;color:#8593a8;font-size:10px;line-height:1.65}
+.chat{height:min(780px,calc(100dvh - 110px));min-height:520px;display:flex;flex-direction:column}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 21px;border-bottom:1px solid var(--line);background:#ffffffb8}
+.room-info{display:flex;align-items:center;gap:11px;min-width:0}
+.room-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:15px;background:#eaf2ff;color:#3476e8;font-size:19px}
+.room-info strong{font-size:13px}
+.room-info small{display:block;color:#8291a7;font-size:10px;margin-top:4px}
+.head-actions{display:flex;align-items:center;gap:8px}
+.room-code{display:flex;align-items:center;gap:8px;min-height:39px;padding:0 12px;border:1px dashed #9cb9e9;border-radius:11px;background:#f3f7ff;color:#275fc4;font-size:14px;font-weight:900;letter-spacing:3px;cursor:pointer}
+.end-btn{width:39px;height:39px;border:1px solid #e3eaf4;border-radius:11px;background:#fff;color:#71819a;font-size:17px;cursor:pointer}
+.messages{flex:1;overflow:auto;padding:25px clamp(16px,4vw,42px);display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.empty{margin:auto;text-align:center;color:#8b99ad;font-size:12px;line-height:1.9}
+.empty-icon{width:55px;height:55px;margin:0 auto 12px;display:grid;place-items:center;border-radius:19px;background:#edf4ff;color:#3478ed;font-size:23px}
+.msg{max-width:min(78%,560px);display:flex;flex-direction:column;gap:5px;align-self:flex-start;animation:pop .16s ease-out}
+.msg.mine{align-self:flex-end}
+@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.byline,.time{padding:0 7px;color:#8796aa;font-size:10px}
+.mine .byline,.mine .time{text-align:right}
+.bubble{padding:12px 15px;border:1px solid #e8eef7;border-radius:17px 17px 17px 5px;background:#fff;box-shadow:0 5px 16px #375d9009;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.mine .bubble{border:0;border-radius:17px 17px 5px 17px;background:linear-gradient(135deg,#4b90fa,#2862dc);color:#fff}
+.msg-tools{display:flex;justify-content:flex-start}
+.mine .msg-tools{justify-content:flex-end}
+.copy-msg{border:1px solid #e0e8f4;border-radius:8px;background:#ffffffd9;color:#607794;padding:5px 9px;font-size:10px;font-weight:750;cursor:pointer}
+.composer{padding:14px 19px 16px;border-top:1px solid var(--line);background:#ffffffb8}
+.compose-box{display:flex;align-items:flex-end;gap:9px;padding:6px 7px 6px 14px;border:1px solid #dfe8f5;border-radius:17px;background:#fff}
+.compose-box textarea{flex:1;min-width:0;min-height:40px;max-height:120px;resize:none;border:0;outline:0;box-shadow:none!important;background:transparent;padding:10px 0;color:var(--ink);font-size:13px;line-height:1.45}
+.send-btn{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:13px;background:linear-gradient(135deg,#4b91fa,#245bd8);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 14px #3474e92b}
+.compose-meta{display:flex;justify-content:space-between;gap:12px;padding:8px 4px 0;color:#98a5b7;font-size:10px}
+.notice{padding:0 20px 13px;color:#8492a6;text-align:center;font-size:9px;line-height:1.5}
+.hidden{display:none!important}
+.toast{position:fixed;z-index:10;left:50%;bottom:25px;max-width:calc(100% - 32px);transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:12px 17px;border:1px solid #ffffff20;border-radius:12px;background:#142642;color:#fff;font-size:12px;box-shadow:0 10px 30px #10213d28;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-back{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#14233d70;backdrop-filter:blur(7px)}
+.modal{width:min(100%,390px);padding:26px;border:1px solid #fff;border-radius:23px;background:#fff;box-shadow:0 28px 90px #132b4b45}
+.modal h3{margin:0 0 8px;font-size:19px;letter-spacing:-.5px}
+.modal p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.65}
+.modal-actions{display:flex;gap:9px;margin-top:15px}
+.modal-actions>*{flex:1}
+@media(max-width:760px){
+ body{padding:12px}.topbar{margin-bottom:12px}.home{grid-template-columns:1fr;min-height:0}.hero{padding:34px 27px 24px}.hero h1{font-size:48px;letter-spacing:-2.7px;margin:19px 0 13px}.hero p{font-size:13px}.feature-row{margin-top:19px}.actions{padding:16px 18px 20px;border-left:0;border-top:1px solid #fff}.action-card{padding:19px}.chat{height:calc(100dvh - 82px);min-height:470px}.chat-head{padding:12px}.messages{padding:18px 13px}.msg{max-width:88%}.composer{padding:10px 11px 12px}.notice{padding:0 12px 10px}.pill{font-size:9px}.topmeta .pill:last-child{display:none}
+}
+@media(max-width:390px){body{padding:9px}.brand{font-size:17px}.mark{width:37px;height:37px}.hero h1{font-size:43px}.join-row{gap:6px}.join-row .btn{padding:0 13px}.room-info small{font-size:9px}.room-mark{width:36px;height:36px}.room-code{font-size:12px;letter-spacing:2px;padding:0 9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="mark">✦</div><span>ILYAS <span style="color:#4a84e7">CHAT</span></span></div>
+    <div class="topmeta">
+      <span class="pill"><span class="dot"></span> TEMPORARY ROOMS</span>
+      <span class="pill">2 PEOPLE MAX</span>
+    </div>
+  </header>
+
+  <section id="welcome" class="surface home">
+    <div class="hero">
+      <div class="eyebrow"><span class="dot"></span> SIMPLE. FAST. TEMPORARY.</div>
+      <h1>Good chats.<br><span>No baggage.</span></h1>
+      <p>Create a private room for two, share its five-digit code, and talk in real time. No account, no saved chat history, no clutter.</p>
+      <div class="feature-row">
+        <span class="feature">✦ 2 people only</span>
+        <span class="feature">◷ Auto-expiry</span>
+        <span class="feature">⌁ RAM-only chat</span>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="action-card">
+        <h2>Start a new room</h2>
+        <p>Create a fresh conversation and share the five-digit code with one person.</p>
+        <button id="create" class="btn primary full">＋ Create room</button>
+      </div>
+      <div class="or">OR JOIN A ROOM</div>
+      <div class="action-card">
+        <h2>Join with a code</h2>
+        <p>Already have a room code? Enter the five numbers to join.</p>
+        <div class="join-row">
+          <input id="code" class="field code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="5" placeholder="00000" aria-label="Five-digit room code">
+          <button id="join" class="btn secondary">Join room</button>
+        </div>
+        <p class="hint">Ask the room creator to share their code.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="chat" class="surface chat hidden">
+    <header class="chat-head">
+      <div class="room-info">
+        <div class="room-mark">✦</div>
+        <div><strong>Two-person room</strong><small id="room-status">Connected · temporary chat</small></div>
+      </div>
+      <div class="head-actions">
+        <button id="copy-code" class="room-code" title="Copy room code">00000 ⧉</button>
+        <button id="close-room" class="end-btn" title="Close chat for both people" aria-label="Close chat">×</button>
+      </div>
+    </header>
+    <div id="messages" class="messages">
+      <div class="empty"><div class="empty-icon">✦</div><b>Your room is ready.</b><br>Send the first message to get things going.</div>
+    </div>
+    <footer class="composer">
+      <div class="compose-box">
+        <textarea id="text" rows="1" maxlength="2000" placeholder="Write a message…" aria-label="Write a message"></textarea>
+        <button id="send" class="send-btn" aria-label="Send message">➤</button>
+      </div>
+      <div class="compose-meta"><span>Enter to send · Shift + Enter for a new line</span><span id="count">0 / 2000</span></div>
+    </footer>
+    <div class="notice">Closing this room deletes its messages for everyone. Chats are temporary and are not end-to-end encrypted.</div>
+  </section>
+  <p class="footer-note">Messages stay in server memory only. Rooms expire after 1 hour without activity, or immediately when either person closes the room. Do not share passwords or sensitive information.</p>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal-back hidden">
+  <div class="modal">
+    <h3>What should we call you?</h3>
+    <p>Your display name is visible to the other person in this room. No account is created.</p>
+    <input id="name" class="field" maxlength="24" autocomplete="nickname" placeholder="Your name">
+    <div class="modal-actions">
+      <button id="cancel" class="btn secondary">Cancel</button>
+      <button id="confirm" class="btn primary">Continue</button>
+    </div>
+  </div>
+</div>
+
 <script>
-(()=>{'use strict';const $=s=>document.querySelector(s),S={code:null,member:null,owner:null,name:'Guest',last:0,timer:null};let toastTimer;
-function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2500)}
-async function api(url,opt={}){const r=await fetch(url,{...opt,cache:'no-store',headers:{'Content-Type':'application/json',...(opt.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||'Request failed');return d}
-function askName(){return new Promise(resolve=>{$('#modal').classList.remove('hidden');$('#name').value='';$('#name').focus();const done=v=>{$('#modal').classList.add('hidden');$('#confirm').removeEventListener('click',yes);$('#cancel').removeEventListener('click',no);resolve(v)};const yes=()=>done($('#name').value.trim()||'Guest'),no=()=>done(null);$('#confirm').addEventListener('click',yes);$('#cancel').addEventListener('click',no);$('#name').onkeydown=e=>{if(e.key==='Enter')yes();if(e.key==='Escape')no()}})}
-function enter(){ $('#welcome').classList.add('hidden');$('#chat').classList.remove('hidden');$('#copy').textContent=S.code+' ⧉';$('#messages').replaceChildren();S.last=0;poll();S.timer=setInterval(poll,1100);$('#text').focus()}
-async function create(){try{const r=await api('/api/rooms',{method:'POST',body:'{}'}),n=await askName();if(n===null){await api('/api/rooms/'+r.code,{method:'DELETE',body:JSON.stringify({owner_token:r.owner_token})});return}Object.assign(S,{code:r.code,member:r.member_id,owner:r.owner_token,name:n});enter()}catch(e){toast(e.message)}}
-async function join(){const c=$('#code').value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(c))return toast('Enter a valid 6-character code');const n=await askName();if(n===null)return;try{const r=await api('/api/rooms/'+c+'/join',{method:'POST',body:JSON.stringify({name:n})});Object.assign(S,{code:c,member:r.member_id,owner:null,name:n});enter()}catch(e){toast(e.message)}}
-function add(m){$('#messages').querySelector('.empty')?.remove();const mine=m.member_id===S.member,w=document.createElement('article');w.className='msg'+(mine?' mine':'');const who=document.createElement('div');who.className='byline';who.textContent=mine?'You':m.name;const body=document.createElement('div');body.className='bubbletext';body.textContent=m.text;const cp=document.createElement('button');cp.type='button';cp.className='copymsg';cp.textContent='⧉ Copy';cp.setAttribute('aria-label','Copy message');cp.addEventListener('click',async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(m.text)}else{const t=document.createElement('textarea');t.value=m.text;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Copy unavailable')}toast('Message copied') }catch(e){toast('Could not copy. Please select the message text.')}});const time=document.createElement('div');time.className='time';time.textContent=new Date(m.created_at*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});w.append(who,body,cp,time);$('#messages').append(w);$('#messages').scrollTop=$('#messages').scrollHeight}
-async function poll(){if(!S.code)return;try{const r=await api('/api/rooms/'+S.code+'/messages?after='+S.last,{headers:{'X-Member-Id':S.member}});r.messages.forEach(add);if(r.messages.length)S.last=r.messages[r.messages.length-1].id}catch(e){clearInterval(S.timer);S.timer=null;toast(e.message);setTimeout(leave,1500)}}
-async function send(){const f=$('#text'),text=f.value.trim();if(!text||!S.code)return;$('#send').disabled=true;try{const m=await api('/api/rooms/'+S.code+'/messages',{method:'POST',body:JSON.stringify({member_id:S.member,name:S.name,text})});add(m);S.last=Math.max(S.last,m.id);f.value='';resize();$('#count').textContent='0 / 4000'}catch(e){toast(e.message)}finally{$('#send').disabled=false;f.focus()}}
-function resize(){const t=$('#text');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,115)+'px'}
-function leave(){clearInterval(S.timer);Object.assign(S,{code:null,member:null,owner:null,last:0});$('#chat').classList.add('hidden');$('#welcome').classList.remove('hidden')}
-$('#create').onclick=create;$('#join').onclick=join;$('#code').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'');$('#code').onkeydown=e=>{if(e.key==='Enter')join()};$('#send').onclick=send;$('#text').oninput=()=>{$('#count').textContent=$('#text').value.length+' / 4000';resize()};$('#text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);toast('Room code copied')}catch{toast('Room code: '+S.code)}};$('#leave').onclick=async()=>{if(S.owner){try{await api('/api/rooms/'+S.code,{method:'DELETE',body:JSON.stringify({owner_token:S.owner})});toast('Room closed for everyone')}catch(e){toast(e.message)}}leave()};window.addEventListener('beforeunload',()=>clearInterval(S.timer));
+(()=>{
+'use strict';
+const $=selector=>document.querySelector(selector);
+const S={code:null,member:null,last:0,pollTimer:null,polling:false};
+let toastTimer=null;
+
+function toast(message){
+  $('#toast').textContent=message;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600);
+}
+
+async function api(url,options={}){
+  const response=await fetch(url,{
+    ...options,
+    cache:'no-store',
+    headers:{'Content-Type':'application/json',...(options.headers||{})}
+  });
+  const raw=await response.text();
+  let data={};
+  try{data=raw?JSON.parse(raw):{};}catch{}
+  if(!response.ok){
+    const error=new Error(data.error||('Request failed ('+response.status+')'));
+    error.status=response.status;
+    throw error;
+  }
+  return data;
+}
+
+function askName(){
+  return new Promise(resolve=>{
+    const modal=$('#modal'),input=$('#name'),confirm=$('#confirm'),cancel=$('#cancel');
+    modal.classList.remove('hidden');
+    input.value='';
+    input.focus();
+    const finish=value=>{
+      modal.classList.add('hidden');
+      confirm.removeEventListener('click',yes);
+      cancel.removeEventListener('click',no);
+      input.removeEventListener('keydown',keyHandler);
+      resolve(value);
+    };
+    const yes=()=>finish(input.value.trim()||'Guest');
+    const no=()=>finish(null);
+    const keyHandler=event=>{
+      if(event.key==='Enter')yes();
+      if(event.key==='Escape')no();
+    };
+    confirm.addEventListener('click',yes);
+    cancel.addEventListener('click',no);
+    input.addEventListener('keydown',keyHandler);
+  });
+}
+
+function enterRoom(code,member){
+  S.code=code;
+  S.member=member;
+  S.last=0;
+  $('#welcome').classList.add('hidden');
+  $('#chat').classList.remove('hidden');
+  $('#copy-code').textContent=code+' ⧉';
+  $('#messages').replaceChildren();
+  $('#text').focus();
+  poll();
+}
+
+async function createRoom(){
+  const name=await askName();
+  if(name===null)return;
+  $('#create').disabled=true;
+  try{
+    const result=await api('/api/rooms',{method:'POST',body:JSON.stringify({name})});
+    enterRoom(result.code,result.member_id);
+    toast('Room created. Share your 5-digit code.');
+  }catch(error){toast(error.message);}
+  finally{$('#create').disabled=false;}
+}
+
+async function joinRoom(){
+  const code=$('#code').value.trim();
+  if(!/^\d{5}$/.test(code)){toast('Enter all 5 digits of the room code.');return;}
+  const name=await askName();
+  if(name===null)return;
+  $('#join').disabled=true;
+  try{
+    const result=await api('/api/rooms/'+code+'/join',{method:'POST',body:JSON.stringify({name})});
+    enterRoom(code,result.member_id);
+    toast('You joined the room.');
+  }catch(error){toast(error.message);}
+  finally{$('#join').disabled=false;}
+}
+
+function addMessage(message){
+  $('#messages').querySelector('.empty')?.remove();
+  const mine=message.member_id===S.member;
+  const wrapper=document.createElement('article');
+  wrapper.className='msg'+(mine?' mine':'');
+  const author=document.createElement('div');
+  author.className='byline';
+  author.textContent=mine?'You':message.name;
+  const bubble=document.createElement('div');
+  bubble.className='bubble';
+  bubble.textContent=message.text;
+  const tools=document.createElement('div');
+  tools.className='msg-tools';
+  const copy=document.createElement('button');
+  copy.type='button';
+  copy.className='copy-msg';
+  copy.textContent='Copy';
+  copy.addEventListener('click',async()=>{
+    try{
+      await navigator.clipboard.writeText(message.text);
+      toast('Message copied.');
+    }catch{toast('Copy is unavailable on this device.');}
+  });
+  tools.append(copy);
+  const time=document.createElement('div');
+  time.className='time';
+  time.textContent=new Date(message.created_at*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  wrapper.append(author,bubble,tools,time);
+  $('#messages').append(wrapper);
+  $('#messages').scrollTop=$('#messages').scrollHeight;
+}
+
+function clearLocalRoom(){
+  clearTimeout(S.pollTimer);
+  S.code=null;
+  S.member=null;
+  S.last=0;
+  S.polling=false;
+  $('#messages').replaceChildren();
+  const empty=document.createElement('div');
+  empty.className='empty';
+  empty.textContent='Your room has ended. Create or join another room to chat.';
+  $('#messages').append(empty);
+  $('#chat').classList.add('hidden');
+  $('#welcome').classList.remove('hidden');
+}
+
+async function poll(){
+  if(!S.code||S.polling)return;
+  S.polling=true;
+  let retryDelay=950;
+  try{
+    const result=await api('/api/rooms/'+S.code+'/messages?after='+S.last,{
+      headers:{'X-Member-Id':S.member}
+    });
+    for(const message of result.messages){
+      addMessage(message);
+      S.last=Math.max(S.last,message.id);
+    }
+  }catch(error){
+    if(error.status===404||error.status===401||error.status===403){
+      clearLocalRoom();
+      toast('This room has been closed or expired.');
+      return;
+    }
+    retryDelay=1800;
+    toast(error.message);
+  }finally{
+    S.polling=false;
+    if(S.code)S.pollTimer=setTimeout(poll,retryDelay);
+  }
+}
+
+function resizeInput(){
+  const input=$('#text');
+  input.style.height='auto';
+  input.style.height=Math.min(input.scrollHeight,120)+'px';
+}
+
+async function sendMessage(){
+  const input=$('#text');
+  const text=input.value.trim();
+  if(!text||!S.code)return;
+  const button=$('#send');
+  button.disabled=true;
+  try{
+    const message=await api('/api/rooms/'+S.code+'/messages',{
+      method:'POST',
+      headers:{'X-Member-Id':S.member},
+      body:JSON.stringify({text})
+    });
+    addMessage(message);
+    S.last=Math.max(S.last,message.id);
+    input.value='';
+    $('#count').textContent='0 / 2000';
+    resizeInput();
+  }catch(error){
+    if(error.status===404||error.status===401||error.status===403){
+      clearLocalRoom();
+      toast('This room has been closed or expired.');
+    }else toast(error.message);
+  }finally{
+    button.disabled=false;
+    if(S.code)input.focus();
+  }
+}
+
+async function closeRoom(){
+  if(!S.code)return;
+  if(!window.confirm('Close this chat for both people? All messages in this room will be deleted.'))return;
+  const code=S.code;
+  try{
+    await api('/api/rooms/'+code,{
+      method:'DELETE',
+      headers:{'X-Member-Id':S.member}
+    });
+    clearLocalRoom();
+    toast('Room closed. Its chat data has been deleted.');
+  }catch(error){toast(error.message);}
+}
+
+$('#create').addEventListener('click',createRoom);
+$('#join').addEventListener('click',joinRoom);
+$('#code').addEventListener('input',event=>{
+  event.target.value=event.target.value.replace(/\D/g,'').slice(0,5);
+});
+$('#code').addEventListener('keydown',event=>{if(event.key==='Enter')joinRoom();});
+$('#send').addEventListener('click',sendMessage);
+$('#text').addEventListener('input',()=>{
+  $('#count').textContent=$('#text').value.length+' / 2000';
+  resizeInput();
+});
+$('#text').addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}
+});
+$('#copy-code').addEventListener('click',async()=>{
+  if(!S.code)return;
+  try{await navigator.clipboard.writeText(S.code);toast('Room code copied.');}
+  catch{toast('Room code: '+S.code);}
+});
+$('#close-room').addEventListener('click',closeRoom);
 })();
-</script></body></html>
+</script>
+</body>
+</html>
