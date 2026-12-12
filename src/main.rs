@@ -17,8 +17,9 @@ use tower_http::{limit::RequestBodyLimitLayer, trace::TraceLayer};
 use uuid::Uuid;
 
 const ROOM_TTL_SECONDS: u64 = 60 * 60;
-const MAX_MESSAGES: usize = 300;
+const MAX_MESSAGES: usize = 200;
 const MAX_MEMBERS: usize = 2;
+const MAX_ACTIVE_ROOMS: usize = 200;
 const MAX_TEXT_CHARS: usize = 2_000;
 
 #[derive(Clone)]
@@ -133,6 +134,9 @@ async fn allow_rate(state: &AppState, key: String, max_requests: u32, window_sec
     if limits.len() > 4_096 {
         limits.retain(|_, entry| current.saturating_sub(entry.started_at) < 3_600);
     }
+    if !limits.contains_key(&key) && limits.len() >= 8_192 {
+        return false;
+    }
     let entry = limits.entry(key).or_insert(RateWindow { started_at: current, count: 0 });
     if current.saturating_sub(entry.started_at) >= window_seconds {
         entry.started_at = current;
@@ -162,6 +166,9 @@ async fn create_room(
 
     let display_name = clean_name(body.name);
     let mut rooms = state.rooms.write().await;
+    if rooms.len() >= MAX_ACTIVE_ROOMS {
+        return error(StatusCode::SERVICE_UNAVAILABLE, "The server is at its temporary room limit. Try again later.");
+    }
     let mut code = make_room_code();
     while rooms.contains_key(&code) { code = make_room_code(); }
 
@@ -258,10 +265,6 @@ async fn send_message(
         Some(value) => value,
         None => return error(StatusCode::UNAUTHORIZED, "Join this room first."),
     };
-    if !allow_rate(&state, format!("send:{member}"), 20, 10).await {
-        return error(StatusCode::TOO_MANY_REQUESTS, "You're sending messages too quickly. Please slow down.");
-    }
-
     let text = body.text.trim();
     if text.is_empty() {
         return error(StatusCode::BAD_REQUEST, "Message cannot be empty.");
@@ -287,6 +290,9 @@ async fn send_message(
         Some(name) => name.clone(),
         None => return error(StatusCode::FORBIDDEN, "You are not a member of this room."),
     };
+    if !allow_rate(&state, format!("send:{member}"), 20, 10).await {
+        return error(StatusCode::TOO_MANY_REQUESTS, "You're sending messages too quickly. Please slow down.");
+    }
 
     let timestamp = now();
     let message = Message {
