@@ -1,40 +1,39 @@
-# TempChat (Rust)
+# Ilyas Chat (Rust)
 
-A lightweight temporary room-chat web app built with Rust, Axum, Tokio, and a static HTML/CSS/JavaScript frontend.
+A lightweight temporary two-person chat app built with Rust, Axum, Tokio, and a static HTML/CSS/JavaScript frontend.
 
 ## Features
 
-- Create a temporary room and invite others with a six-character room code.
-- Join without an account or registration.
-- Near-real-time chat updates using lightweight polling.
-- Up to 50 members per room, 500 retained messages, and 4,000 characters per message.
-- Rooms are removed after one hour without activity.
-- Messages and rooms exist only in server memory. They are not written to a database or disk.
-- Closing a room as its creator immediately removes it and its messages.
+- Five-digit numeric room codes.
+- Exactly two people per room: the creator and one invited participant.
+- Fast, non-overlapping message polling (about once per second).
+- Up to 300 retained messages per room and 2,000 characters per message.
+- Per-IP limits on room creation and join attempts, plus per-member message rate limiting.
+- Message sender identity is taken from the server-issued member token, not from message text submitted by the browser.
+- Either participant can close the room for everyone. Closing removes the room, member records, and messages from server memory.
+- Rooms automatically expire after one hour without activity.
+- All room and message data are held in process memory only. Nothing is written to a database or disk.
 - Responsive blue/white glass-style interface.
 
 ## Run locally
 
-```bash
-cargo run
-```
+    cargo run
 
 Open http://localhost:3000.
 
-The server uses the `PORT` environment variable when supplied (default: 3000).
+The server uses the PORT environment variable when supplied (default: 3000).
 
 ## Deploy on Render
 
-Create a new **Web Service** from this GitHub repository.
-
 - Runtime: Rust
-- Build command: `cargo build --release`
-- Start command: `./target/release/ilyas-temp-chat`
+- Build command: cargo build --release
+- Start command: cargo run --release
+- Use one running instance. The app stores room state in process memory, so a restart, redeploy, or instance replacement clears every active room. Multiple instances do not share room state.
 
-Use one running instance. The application stores room state in process memory, so a restart, redeploy, or instance replacement clears every active room. Multiple instances do not share room state.
+## Security and privacy
 
-## Important security and privacy notes
+This is a temporary chat prototype, not a zero-knowledge or end-to-end encrypted messenger. Messages are held in plaintext in the server process while a room is active, so the server operator could read them. HTTPS protects traffic in transit, but does not change that server-side visibility.
 
-This is a temporary chat prototype, not a zero-knowledge or end-to-end encrypted messenger. Messages are held in plaintext in the server process while a room is active, so the server operator could read them. Deploy behind HTTPS and do not use it for passwords, sensitive personal information, or confidential conversations.
+Five-digit codes are convenient but have limited entropy. Join-attempt rate limiting reduces casual guessing; a room code should not be treated as a password or used for sensitive conversations. Do not share passwords, financial information, or confidential material.
 
-The one-hour expiry is based on inactivity, not a guaranteed one-hour lifetime. Active rooms remain alive while participants continue polling or sending messages. In-memory storage means a process crash or restart clears all chats.
+A room is deleted immediately when either participant uses the Close chat button. If nobody closes it, the inactivity cleaner removes it after one hour. A process restart also clears all active rooms.
